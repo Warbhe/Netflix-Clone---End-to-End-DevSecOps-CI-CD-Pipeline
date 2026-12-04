@@ -1,0 +1,52 @@
+pipeline {
+    agent any
+    environment {
+        TF_DIR = 'devsecops-netflix/EKS_TERRAFORM'
+    }
+
+    stages {
+        stage('Checkout from Git') {
+            steps {
+                git branch: 'main', url: 'https://github.com/Warbhe/Netflix-Clone---End-to-End-DevSecOps-CI-CD-Pipeline.git'
+            }
+        }
+
+        stage('Terraform Version') {
+            steps {
+                sh 'terraform --version'
+            }
+        }
+
+        stage('Terraform Init') {
+            steps {
+                dir("${TF_DIR}") {
+                    sh 'terraform init'
+                }
+            }
+        }
+
+        stage('Terraform Validate') {
+            steps {
+                dir("${TF_DIR}") {
+                    sh 'terraform validate'
+                }
+            }
+        }
+
+        stage('Terraform Plan') {
+            steps {
+                dir("${TF_DIR}") {
+                    sh 'terraform plan'
+                }
+            }
+        }
+
+        stage('Terraform Apply/Destroy') {
+            steps {
+                dir("${TF_DIR}") {
+                    sh 'terraform "${action}" --auto-approve'
+                }
+            }
+        }
+    }
+}
